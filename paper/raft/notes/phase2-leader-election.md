@@ -11,21 +11,20 @@
 
 ### Q1：正常状态下，Raft 集群中有几个 Leader？Follower 是主动的还是被动的？
 
-**你的回答：**
-
-```
-（在此书写）
-```
+正常状态下只有 **1 个 Leader**，其余都是 Follower。Follower 是**被动的**——它们从不主动发起请求，只响应 Leader 的心跳和 Candidate 的拉票请求。Leader 定期发送 AppendEntries（心跳）给所有 Follower，Follower 被动接收；如果超时未收到心跳，Follower 自己判断 Leader 已挂，触发选举。
 
 ---
 
 ### Q2：Follower 在什么情况下会触发选举？它触发后会做什么？
 
-**你的回答：**
+当 Follower 在 **election timeout**（选举超时，如 150-300ms）内**未收到 Leader 的心跳**时，认为 Leader 已挂，触发选举。
 
-```
-（在此书写）
-```
+触发后 Follower 变为 **Candidate**，执行以下操作：
+1. 自增 currentTerm（进入新任期）
+2. 给自己投票
+3. 并行向所有其他服务器发送 RequestVote RPC 拉票
+
+（易错点：心跳是 Leader 主动发给 Follower 的，不是 Follower 发给 Leader）
 
 ---
 
